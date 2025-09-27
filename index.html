@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Falafel Kids - Full Editor</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f0f8ff;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+
+    header {
+      background-color: #4CAF50;
+      color: white;
+      padding: 20px;
+      font-size: 24px;
+    }
+
+    .buttons {
+      background-color: #4CAF50;
+      padding: 20px;
+    }
+
+    button {
+      background-color: #4CAF50;
+      color: white;
+      padding: 12px 24px;
+      margin: 5px;
+      font-size: 16px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    button:hover {
+      background-color: #45a049;
+    }
+
+    #output {
+      margin: 30px;
+      padding: 20px;
+      background-color: white;
+      border: 2px dashed #ccc;
+      min-height: 200px;
+    }
+
+    .editor-item {
+      position: relative;
+      border: 1px solid #ddd;
+      padding: 10px;
+      margin: 10px auto;
+      max-width: 90%;
+      background-color: #f9f9f9;
+    }
+
+    .editor-buttons {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+    }
+
+    .editor-buttons button {
+      padding: 4px 6px;
+      font-size: 12px;
+      margin: 0 1px;
+      background-color: #666;
+    }
+
+    .editor-buttons button:hover {
+      background-color: #222;
+    }
+
+    img, video {
+      max-width: 100%;
+    }
+
+    .copy-container {
+      margin-bottom: 40px;
+    }
+
+    #copyStatus {
+      color: green;
+      font-weight: bold;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header>Falafel Kids - Full Webpage Editor</header>
+
+  <div class="buttons">
+    <button onclick="addElement('button')">Add Button</button>
+    <button onclick="addElement('text')">Add Text</button>
+    <button onclick="addElement('image')">Add Image</button>
+    <button onclick="addElement('link')">Add Link</button>
+    <button onclick="addElement('video')">Add Video</button>
+    <button onclick="addElement('audio')">Add Audio</button>
+    <button onclick="addElement('list')">Add List</button>
+    <button onclick="addElement('table')">Add Table</button>
+    <button onclick="addElement('form')">Add Form</button>
+  </div>
+
+  <div id="output"></div>
+
+  <div class="copy-container">
+    <button onclick="copyCode()">📋 Copy Code</button>
+    <div id="copyStatus">✅ Copied!</div>
+  </div>
+
+  <script>
+    function addElement(type) {
+      const container = document.createElement('div');
+      container.className = 'editor-item';
+
+      const buttons = document.createElement('div');
+      buttons.className = 'editor-buttons';
+
+      const del = createToolButton('❌', () => container.remove());
+      const up = createToolButton('⬆️', () => container.previousElementSibling?.before(container));
+      const down = createToolButton('⬇️', () => container.nextElementSibling?.after(container));
+      const color = createToolButton('🎨', () => container.style.backgroundColor = randomColor());
+
+      buttons.append(del, up, down, color);
+
+      let el;
+
+      switch(type) {
+        case 'button':
+          el = document.createElement('button');
+          el.innerText = 'Click Me';
+          el.ondblclick = () => {
+            const newText = prompt("Edit button text:", el.innerText);
+            if (newText) el.innerText = newText;
+          };
+          break;
+
+        case 'text':
+          el = document.createElement('p');
+          el.innerText = 'Double click to edit text.';
+          el.ondblclick = () => {
+            const newText = prompt("Edit text:", el.innerText);
+            if (newText) el.innerText = newText;
+          };
+          break;
+
+        case 'image':
+          el = document.createElement('img');
+          el.src = prompt("Enter image URL:", 'https://placekitten.com/200/150');
+          el.alt = 'Image';
+          el.ondblclick = () => {
+            const newURL = prompt("Change image URL:", el.src);
+            if (newURL) el.src = newURL;
+          };
+          break;
+
+        case 'link':
+          el = document.createElement('a');
+          el.href = prompt("Enter link URL:", 'https://example.com');
+          el.innerText = prompt("Enter link text:", 'Click to Visit!');
+          el.target = '_blank';
+          el.ondblclick = () => {
+            const newURL = prompt("Edit link URL:", el.href);
+            const newText = prompt("Edit link text:", el.innerText);
+            if (newURL) el.href = newURL;
+            if (newText) el.innerText = newText;
+          };
+          break;
+
+        case 'video':
+          el = document.createElement('video');
+          el.src = prompt("Enter video URL:", 'https://www.w3schools.com/html/mov_bbb.mp4');
+          el.controls = true;
+          el.width = 300;
+          el.ondblclick = () => {
+            const newSrc = prompt("Edit video URL:", el.src);
+            if (newSrc) el.src = newSrc;
+          };
+          break;
+
+        case 'audio':
+          el = document.createElement('audio');
+          el.src = prompt("Enter audio URL:", 'https://www.w3schools.com/html/horse.mp3');
+          el.controls = true;
+          el.ondblclick = () => {
+            const newSrc = prompt("Edit audio URL:", el.src);
+            if (newSrc) el.src = newSrc;
+          };
+          break;
+
+        case 'list':
+          el = document.createElement('ul');
+          el.innerHTML = '<li>Item 1</li><li>Item 2</li><li>Item 3</li>';
+          makeListEditable(el);
+          break;
+
+        case 'table':
+          el = document.createElement('table');
+          el.border = 1;
+          el.innerHTML = `
+            <tr><th>Item</th><th>Qty</th></tr>
+            <tr><td>Pen</td><td>2</td></tr>
+            <tr><td>Book</td><td>1</td></tr>
+          `;
+          el.querySelectorAll('td, th').forEach(cell => {
+            cell.ondblclick = () => {
+              const newVal = prompt("Edit cell:", cell.innerText);
+              if (newVal !== null) cell.innerText = newVal;
+            };
+          });
+          break;
+
+        case 'form':
+          el = document.createElement('form');
+          el.innerHTML = `
+            <input type="text" placeholder="Enter your name" />
+            <input type="submit" value="Send" />
+          `;
+          el.onsubmit = e => {
+            e.preventDefault();
+            alert("Form submitted!");
+          };
+          // Make placeholder editable
+          el.querySelectorAll('input[type="text"]').forEach(input => {
+            input.ondblclick = () => {
+              const newPH = prompt("Edit placeholder:", input.placeholder);
+              if (newPH) input.placeholder = newPH;
+            };
+          });
+          // Make submit text editable
+          el.querySelectorAll('input[type="submit"]').forEach(input => {
+            input.ondblclick = () => {
+              const newVal = prompt("Edit button text:", input.value);
+              if (newVal) input.value = newVal;
+            };
+          });
+          break;
+      }
+
+      container.appendChild(buttons);
+      container.appendChild(el);
+      document.getElementById("output").appendChild(container);
+    }
+
+    function makeListEditable(ul) {
+      ul.querySelectorAll('li').forEach(li => {
+        li.ondblclick = () => {
+          const newText = prompt("Edit list item:", li.innerText);
+          if (newText) li.innerText = newText;
+        };
+      });
+      // Add item on double-click ul
+      ul.ondblclick = () => {
+        const newItem = prompt("Add a new item:");
+        if (newItem) {
+          const li = document.createElement('li');
+          li.innerText = newItem;
+          li.ondblclick = () => {
+            const newText = prompt("Edit list item:", li.innerText);
+            if (newText) li.innerText = newText;
+          };
+          ul.appendChild(li);
+        }
+      };
+    }
+
+    function createToolButton(text, onClick) {
+      const btn = document.createElement('button');
+      btn.innerText = text;
+      btn.onclick = onClick;
+      return btn;
+    }
+
+    function randomColor() {
+      const colors = ['#fce4ec', '#e3f2fd', '#f0f4c3', '#fff3e0', '#d1c4e9', '#c8e6c9'];
+      return colors[Math.floor(Math.random() * colors.length)];
+    }
+
+    function copyCode() {
+      const outputHTML = document.getElementById("output").cloneNode(true);
+      const controlButtons = outputHTML.querySelectorAll('.editor-buttons');
+      controlButtons.forEach(btn => btn.remove());
+      const code = outputHTML.innerHTML;
+      navigator.clipboard.writeText(code).then(() => {
+        const status = document.getElementById('copyStatus');
+        status.style.display = 'inline';
+        setTimeout(() => status.style.display = 'none', 2000);
+      });
+    }
+  </script>
+
+</body>
+</html>
